@@ -6,6 +6,7 @@ import { resolveCanvasSize } from "@/features/poster/infrastructure/renderer/can
 import { getAllMarkerIcons } from "@/features/markers/infrastructure/iconRegistry";
 import { ensureGoogleFont } from "@/core/services";
 import {
+  createJpegBlob,
   createPngBlob,
   createPdfBlobFromCanvas,
   createLayeredSvgBlobFromMap,
@@ -55,7 +56,7 @@ function writePosterExportCount(nextCount: number): void {
 }
 
 /**
- * Provides handlers for exporting the live poster preview as PNG or PDF.
+ * Provides handlers for exporting the live poster preview as PNG, JPG, PDF, or SVG.
  *
  * Flow:
  * 1. Resize MapLibre container to full export resolution.
@@ -86,7 +87,7 @@ export function useExport() {
   }, []);
 
   const exportPoster = useCallback(
-    async (format: "png" | "pdf" | "svg") => {
+    async (format: "png" | "jpg" | "pdf" | "svg") => {
       const map = mapRef.current;
       if (!map) {
         dispatch({ type: "SET_ERROR", error: "Map is not ready." });
@@ -103,11 +104,11 @@ export function useExport() {
 
         const widthCm = Number(form.width) || DEFAULT_POSTER_WIDTH_CM;
         const heightCm = Number(form.height) || DEFAULT_POSTER_HEIGHT_CM;
-        const dpi = Number(form.dpi) || 300;
+        const dpi = 300;
         const widthInches = widthCm / CM_PER_INCH;
         const heightInches = heightCm / CM_PER_INCH;
 
-        const size = resolveCanvasSize(widthInches, heightInches, dpi);
+        const size = resolveCanvasSize(widthInches, heightInches);
 
         const lat = Number(form.latitude) || 0;
         const lon = Number(form.longitude) || 0;
@@ -185,6 +186,9 @@ export function useExport() {
             heightCm,
           });
           triggerDownloadBlob(pdfBlob, filename);
+        } else if (format === "jpg") {
+          const jpgBlob = await createJpegBlob(canvas, effectiveTheme.ui.bg, 1, dpi);
+          triggerDownloadBlob(jpgBlob, filename);
         } else {
           const pngBlob = await createPngBlob(canvas, dpi);
           triggerDownloadBlob(pngBlob, filename);
@@ -209,6 +213,11 @@ export function useExport() {
     ],
   );
 
+  const handleDownloadJpg = useCallback(
+    () => exportPoster("jpg"),
+    [exportPoster],
+  );
+
   const handleDownloadPng = useCallback(
     () => exportPoster("png"),
     [exportPoster],
@@ -225,6 +234,7 @@ export function useExport() {
   );
 
   return {
+    handleDownloadJpg,
     handleDownloadPng,
     handleDownloadPdf,
     handleDownloadSvg,

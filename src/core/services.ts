@@ -32,6 +32,7 @@ export { compositeExport } from "@/features/poster/infrastructure/renderer";
 
 export { captureMapAsCanvas } from "@/features/export/infrastructure/mapExporter";
 
+export { createJpegBlob } from "@/features/export/infrastructure/jpegExporter";
 export { createPngBlob } from "@/features/export/infrastructure/pngExporter";
 export { createLayeredSvgBlobFromMap } from "@/features/export/infrastructure/layeredSvgExporter";
 
