@@ -135,7 +135,6 @@ export default function PosterTextOverlay({
           right: `${TEXT_EDGE_MARGIN_RATIO * 100}%`,
         }}
       >
-        &copy; OpenStreetMap contributors
       </span>
 
       {includeCredits && (

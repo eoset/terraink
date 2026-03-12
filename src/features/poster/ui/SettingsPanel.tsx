@@ -104,6 +104,7 @@ export default function SettingsPanel() {
     handleCreditsChange,
   } = useFormHandlers();
   const {
+    handleDownloadJpg,
     handleDownloadPng,
     handleDownloadPdf,
     handleDownloadSvg,
@@ -122,7 +123,7 @@ export default function SettingsPanel() {
   const [locationPermissionMessage, setLocationPermissionMessage] =
     useState("");
   const [activeExportFormat, setActiveExportFormat] = useState<
-    "png" | "pdf" | "svg" | null
+    "png" | "jpg" | "pdf" | "svg" | null
   >(null);
   const isAuxEditorActive = isColorEditorActive || isMarkerEditorActive;
   const kofiUrl = String(KOFI_URL ?? "").trim();
@@ -231,6 +232,15 @@ export default function SettingsPanel() {
       onClick: () => {
         setActiveExportFormat("png");
         handleDownloadPng();
+      },
+    },
+    {
+      id: "jpg",
+      label: "JPG",
+      className: "ghost download-format-btn",
+      onClick: () => {
+        setActiveExportFormat("jpg");
+        handleDownloadJpg();
       },
     },
     {
